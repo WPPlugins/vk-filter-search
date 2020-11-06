@@ -3,7 +3,7 @@
  * Plugin Name: VK Filter Search
  * Plugin URI: https://github.com/vektor-inc/vk-filter-search/
  * Description: This plugin for filter search.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author:  Vektor,Inc.
  * Author URI: https://vektor-inc.co.jp
  * Text Domain: vk-filter-search
@@ -16,6 +16,9 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'VKFS_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
+
+global $vkfs_prefix;
+$vkfs_prefix = apply_filters( 'vkfs_prefix', 'VK ' );
 
 global $plugin_version;
 $plugin_data    = get_file_data( __FILE__, array( 'version' => 'Version' ) );

@@ -1,8 +1,5 @@
 import './style.scss';
 import './editor.scss';
-import {
-	UsePostTypes,
-} from '../common/component';
 import { deprecated } from "./deprecated/deprecated";
 
 const { __ } = wp.i18n;
@@ -10,7 +7,7 @@ const { registerBlockType } = wp.blocks;
 const { Fragment } = wp.element;
 const { InnerBlocks } = wp.blockEditor;
 const { InspectorControls } = wp.blockEditor;
-const { PanelBody, BaseControl, SelectControl } = wp.components;
+const { PanelBody, BaseControl, SelectControl, ToggleControl } = wp.components;
 
 registerBlockType( 'vk-filter-search/filter-search', {
 	title: __('VK Filter Search','vk-filter-search' ),
@@ -47,6 +44,10 @@ registerBlockType( 'vk-filter-search/filter-search', {
 			type: 'string',
 			default: '',
 		},
+		DisplayOnResult: {
+			type: 'boolean',
+			default: false,
+		}
 	},
 	example: {
 		attributes: {
@@ -76,31 +77,8 @@ registerBlockType( 'vk-filter-search/filter-search', {
 
 		const {
 			TargetPostType,
+			DisplayOnResult
 		} = attributes;
-
-		const postTypes = UsePostTypes();
-		const postTypesProps = postTypes.map( ( postType ) => {
-			return {
-				label: postType.name,
-				value: postType.slug,
-			};
-		} );
-
-		let postTypesOption =  [
-			{
-				label: __( "not specified", "vk-blocks" ),
-				value: ''
-			}
-		];
-		let i = 0;
-		if ( postTypesProps !== null && postTypesProps !== undefined ) {
-			for ( i=0; i< postTypesProps.length; i++ ) {
-				postTypesOption.push({
-					label: postTypesProps[i].label,
-					value: postTypesProps[i].value
-				});
-			}
-		}
 
 		let allowedBlocks;
 		let hiddenPostTypes;
@@ -134,8 +112,17 @@ registerBlockType( 'vk-filter-search/filter-search', {
 							<SelectControl
 								label={ __( 'Target of Post Type', 'vk-filter-search' ) }
 								value={ TargetPostType }
-								options={ postTypesOption }
+								options={ vk_filter_search_post_type_select }
 								onChange={ value => setAttributes({ TargetPostType: value }) }
+							/>
+						</BaseControl>
+						<BaseControl
+							id={ 'vsfs-post-type02' }
+						>
+							<ToggleControl
+								label="Display this form on search result page"
+								checked={ DisplayOnResult }
+								onChange={ (checked) => setAttributes({ DisplayOnResult: checked }) }
 							/>
 						</BaseControl>
 					</PanelBody>
@@ -173,7 +160,10 @@ registerBlockType( 'vk-filter-search/filter-search', {
 
 		const {
 			TargetPostType,
+			DisplayOnResult
 		} = attributes;
+
+		const post_id = wp.data.select("core/editor").getCurrentPostId();
 
 		let hiddenPostTypes;
 
@@ -184,6 +174,14 @@ registerBlockType( 'vk-filter-search/filter-search', {
 			hiddenPostTypes = <input type="hidden" name="vkfs_post_type[]" value={ TargetPostType } />;
 		}
 
+		let hiddenResult;
+		if ( DisplayOnResult ) {
+			hiddenResult = <input type="hidden" name="vkfs_form_id" value={ post_id } />;
+		} else {
+			hiddenResult = '';
+		}
+
+
 		return (
 				<form className={ `vk-filter-search vkfs`} method={ `get` } action={ vk_filter_search_url }>
 					<div className={ `vkfs__labels` } >
@@ -192,6 +190,7 @@ registerBlockType( 'vk-filter-search/filter-search', {
 					</div>
 					[no_keyword_hidden_input]
 					<input type="hidden" name="vkfs_submitted" value="true" />
+					{ hiddenResult }
 					<input className={`btn btn-primary`} type={`submit`} value={ __( 'Refine search', 'vk-filter-search' ) } />
 				</form>
 		);
