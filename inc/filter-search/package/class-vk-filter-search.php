@@ -15,7 +15,7 @@ class VK_Filter_Search {
 	 */
 	public function __construct() {
 
-		$theme_hook_array     = self::theme_hook_array();
+		$theme_hook_array     = vkfs_theme_hook_array();
 		$current_parent_theme = get_template();
 
 		add_action( 'wp', array( __CLASS__, 'get_header' ) );
@@ -30,13 +30,6 @@ class VK_Filter_Search {
 		}
 
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
-	}
-
-	/**
-	 * Theme Hook Array.
-	 */
-	public static function theme_hook_array() {
-		return apply_filters( 'vkfs_theme_hook_array', array() );
 	}
 
 	/**
@@ -202,7 +195,7 @@ class VK_Filter_Search {
 	public static function get_taxonomy_form_html( $taxonomy = 'category', $label = '', $form_design = 'select', $operator = 'or' ) {
 
 		// タクソノミーの調整.
-		$taxonomy        = ! empty( $taxonomy ) ? $taxonomy : 'category';
+		$taxonomy        = ! empty( $taxonomy ) ? $taxonomy : '';
 		$taxonomy_object = get_taxonomy( $taxonomy );
 		$taxonomy_terms  = get_terms( $taxonomy );
 
@@ -214,7 +207,7 @@ class VK_Filter_Search {
 		$form_design       = ! empty( $form_design ) && in_array( $form_design, $form_style_option, true ) ? $form_design : 'select';
 
 		// 演算子の調整.
-		$operator = ! empty( $operator ) ? $operator : 'or';
+		$operator = ! empty( $form_design ) ? $operator : 'or';
 
 		// 変数を初期化.
 		$taxonomy_form_html   = '';
@@ -243,7 +236,7 @@ class VK_Filter_Search {
 	public static function get_taxonomy_design_html( $taxonomy = 'category', $label = '', $form_design = 'select' ) {
 
 		// タクソノミーの調整.
-		$taxonomy        = ! empty( $taxonomy ) ? $taxonomy : 'category';
+		$taxonomy        = ! empty( $taxonomy ) ? $taxonomy : '';
 		$taxonomy_object = get_taxonomy( $taxonomy );
 		$taxonomy_terms  = get_terms( $taxonomy );
 
@@ -255,70 +248,88 @@ class VK_Filter_Search {
 		$taxonomy_design_html  = '';
 		$taxonomy_option_array = array();
 
-		// 共通の設定項目.
-		$common_args = array(
-			'show_option_none'  => sprintf( __( 'Do not specify a %s', 'vk-filter-search' ), $label ),
-			'option_none_value' => '',
-			'echo'              => false,
-			'taxonomy'          => $taxonomy,
-			'value_field'       => 'slug',
-		);
+		// 共通オプションを定義.
+		if ( 'category' === $taxonomy ) {
 
-		// 共通かつカスタマイズの余地がある設定項目.
-		$custom_args = array(
-			'orderby'      => 'NAME',
-			'order'        => 'ASC',
-			'hierarchical' => true,
-			'show_count'   => 0,
-			'hide_empty'   => 1,
-		);
-		$custom_args = apply_filters( 'vkfs_taxonomy_custom_setting', $custom_args );
+			// フォームの名前.
+			$taxonomy_name = 'vkfs_category[]';
+
+			// 追加の選択肢.
+			$default_option_array = array(
+				array(
+					// translators: Don't specify Term.
+					'label' => sprintf( __( 'Do not specify a %s', 'vk-filter-search' ), $label ),
+					'value' => '',
+				),
+			);
+
+			// タームの選択肢.
+			foreach ( $taxonomy_terms as $taxonomy_term ) {
+				$taxonomy_option_array[] = array(
+					'label' => $taxonomy_term->name,
+					'value' => urldecode( $taxonomy_term->slug ),
+				);
+			}
+		} elseif ( 'post_tag' === $taxonomy ) {
+
+			// フォームの名前.
+			$taxonomy_name = 'vkfs_post_tag[]';
+
+			// 追加の選択肢.
+			$default_option_array = array(
+				array(
+					// translators: Don't specify Term.
+					'label' => sprintf( __( 'Do not specify a %s', 'vk-filter-search' ), $label ),
+					'value' => '',
+				),
+			);
+
+			// タームの選択肢.
+			foreach ( $taxonomy_terms as $taxonomy_term ) {
+				$taxonomy_option_array[] = array(
+					'label' => $taxonomy_term->name,
+					'value' => urldecode( $taxonomy_term->slug ),
+				);
+			}
+		} else {
+
+			// フォームの名前.
+			$taxonomy_name = 'vkfs_' . $taxonomy_object->name . '[]';
+
+			// 追加の選択肢.
+			$default_option_array = array(
+				array(
+					// translators: Don't specify Term.
+					'label' => sprintf( __( 'Do not specify a %s', 'vk-filter-search' ), $label ),
+					'value' => '',
+				),
+			);
+
+			// タームの選択肢.
+			foreach ( $taxonomy_terms as $taxonomy_term ) {
+				$taxonomy_option_array[] = array(
+					'label' => $taxonomy_term->name,
+					'value' => urldecode( $taxonomy_term->slug ),
+				);
+			}
+		}
 
 		// デザインに応じて HTML を描画.
 		if ( 'select' === $form_design ) {
-			if ( 'category' === $taxonomy ) {
-				$taxonomy_design_html = urldecode(
-					wp_dropdown_categories(
-						array_merge(
-							$common_args,
-							$custom_args,
-							array(
-								'name'              => 'vkfs_category[]',
-								'id'                => 'vkfs_category',
-								'class'             => 'vkfs__taxonomy-select category_name',
-							)
-						)
-					)
-				);
-			} elseif ( 'post_tag' === $taxonomy ) {
-				$taxonomy_design_html = urldecode(
-					wp_dropdown_categories(
-						array_merge(
-							$common_args,
-							$custom_args,
-							array(
-								'name'              => 'vkfs_post_tag[]',
-								'id'                => 'vkfs_post_tag',
-								'class'             => 'vkfs__taxonomy-select tag',
-							)
-						)
-					)
-				);
-			} else {
-				$taxonomy_design_html = urldecode(
-					wp_dropdown_categories(
-						array_merge(
-							$common_args,
-							$custom_args,
-							array(
-								'name'              => 'vkfs_' . $taxonomy_object->name . '[]',
-								'id'                => 'vkfs_' . $taxonomy_object->name,
-								'class'             => 'vkfs__taxonomy-select' . $taxonomy_object->name,
-							)
-						)
-					)
-				);
+
+			// 配列を統合.
+			$taxonomy_option_array = array_merge( $default_option_array, $taxonomy_option_array );
+
+			// 描画開始.
+			$taxonomy_design_html .= '<select class="vkfs__taxonomy-select" name="' . $taxonomy_name . '" id="' . $taxonomy_name . '">';
+
+			// 項目のループ.
+			foreach ( $taxonomy_option_array as $taxonomy_option ) {
+				$taxonomy_design_html .= '<option value="' . $taxonomy_option['value'] . '">' . $taxonomy_option['label'] . '</option>';
 			}
+
+			$taxonomy_design_html .= '</select>';
+
 		}
 		return apply_filters( 'vk_search_filter_taxonomy_design_html', $taxonomy_design_html, $taxonomy, $label, $form_design );
 
@@ -545,14 +556,10 @@ class VK_Filter_Search {
 			// 投稿タイプ.
 			if ( isset( $_GET['post_type'] ) ) {
 				$post_types = sanitize_text_field( wp_unslash( $_GET['post_type'] ) );
-				if ( ! empty( $post_types ) ) {
-					if ( false !== strpos( $post_types, ',' ) ) {
-						$query->set( 'post_type', explode( ',', $post_types ) );
-					} else {
-						$query->set( 'post_type', $post_types );
-					}
+				if ( false !== strpos( $post_types, ',' ) ) {
+					$query->set( 'post_type', explode( ',', $post_types ) );
 				} else {
-					$query->set( 'post_type', 'any' );
+					$query->set( 'post_type', $post_types );
 				}
 			}
 
@@ -639,76 +646,11 @@ class VK_Filter_Search {
 	 * Display Search Form on Loop
 	 */
 	public static function display_form_on_loop() {
-		$content = '';
-		$options = self::get_options();
-		if ( ! empty( $options['display_on_result'] ) ) {
-			$block_id_array = array_keys( $options['display_on_result'] );
-			$i              = 0;
-			foreach ( $options['display_on_result'] as $the_post ) {
-				if ( ! is_array( $options['display_on_result'][ $block_id_array[ $i ] ] ) ) {
-					unset( $options['display_on_result'][ $block_id_array[ $i ] ] );
-				} elseif ( empty( $the_post['form_post_id'] ) ) {
-					unset( $options['display_on_result'][ $block_id_array[ $i ] ] );
-				} else {
-					$post_object = get_post( $the_post['form_post_id'] );
-					if ( empty( $post_object ) ) {
-						unset( $options['display_on_result'][ $block_id_array[ $i ] ] );
-					} else {
-						$post_content = $post_object->post_content;
-						if ( false === strpos( $post_content, $block_id_array[ $i ] ) ) {
-							unset( $options['display_on_result'][ $block_id_array[ $i ] ] );
-						}
-					}
-				}
-				$i++;
-			}
-		}
+		if ( is_search() && ! self::is_widget_area() && isset( $_GET['vkfs_form_id'] ) ) {
+			$form_id = sanitize_text_field( wp_unslash( $_GET['vkfs_form_id'] ) );
+			$options = self::get_options();
+			$content = $options['display_on_result'][ $form_id ];
 
-		if ( ! empty( $options['display_on_post_type_archive'] ) ) {
-			$block_id_array = array_keys( $options['display_on_post_type_archive'] );
-			$i              = 0;
-			foreach ( $options['display_on_post_type_archive'] as $the_post ) {
-				if ( empty( $the_post['form_post_id'] ) ) {
-					unset( $options['display_on_post_type_archive'][ $block_id_array[ $i ] ] );
-				} else {
-					$post_object = get_post( $the_post['form_post_id'] );
-					if ( empty( $post_object ) ) {
-						unset( $options['display_on_post_type_archive'][ $block_id_array[ $i ] ] );
-					} else {
-						$post_content = $post_object->post_content;
-						if ( false === strpos( $post_content, $block_id_array[ $i ] ) ) {
-							unset( $options['display_on_post_type_archive'][ $block_id_array[ $i ] ] );
-						}
-					}
-				}
-				$i++;
-			}
-		}
-		update_option( 'vk_filter_search', $options );
-
-		if ( ! self::is_widget_area() && is_main_query() ) {
-			if ( is_search() && isset( $_GET['vkfs_form_id'] ) && ! empty( $options['display_on_result'] ) ) {
-				$form_id = sanitize_text_field( wp_unslash( $_GET['vkfs_form_id'] ) );
-				if ( array_key_exists( $form_id, $options['display_on_result'] ) ) {
-					$content = $options['display_on_result'][ $form_id ]['form_content'];
-				}
-			} elseif ( ( is_post_type_archive() || is_home() ) && ! empty( $options['display_on_post_type_archive'] ) ) {
-				$forms = $options['display_on_post_type_archive'];
-				foreach ( $forms as $form ) {
-					foreach ( $form['display_post_type'] as $post_type ) {
-						if ( in_array( get_post_type(), $form['display_post_type'], true ) ) {
-							if ( 'post' === $post_type && is_home() || is_post_type_archive( $post_type ) ) {
-								$content .= $form['form_content'];
-								if ( current_user_can( 'edit_pages' ) ) {
-									$content .= '<a class="btn btn-default btn-sm" href="' . get_edit_post_link( $form['form_post_id'] ) . '" target="_blank">';
-									$content .= __( 'Edit', 'vk-filter-search' );
-									$content .= '</a>';
-								}
-							}
-						}
-					}
-				}
-			}
 			$allowed = array(
 				'form'   => array(
 					'id'     => array(),
@@ -745,11 +687,6 @@ class VK_Filter_Search {
 					'value'    => array(),
 					'selected' => array(),
 				),
-				'a'      => array(
-					'id'    => array(),
-					'class' => array(),
-					'href'  => array(),
-				),
 			);
 			echo wp_kses( $content, $allowed );
 		}
@@ -758,11 +695,12 @@ class VK_Filter_Search {
 	/**
 	 * Enqueue Scripts
 	 */
-	public static function enqueue_scripts() {
-		$asset_file = include plugin_dir_path( __FILE__ ) . '/build/block.asset.php';
+	public static function enqueue_scripts() {	
 
+		$asset_file = include( VKFS_BUILD_DIR . '/index.asset.php' );
+		
 		if ( isset( $_GET['vkfs_form_id'] ) ) {
-			wp_enqueue_script( 'vk-filter-search', plugin_dir_url( __FILE__ ) . 'build/vk-filter-search.min.js', array(), $asset_file['version'], true );
+			wp_enqueue_script( 'vkfs__query', plugin_dir_url( __FILE__ ) . '/build/query.js', array(), $asset_file['version'], true );
 		}
 		do_action( 'vkfs_enqueue_scripts' );
 	}
