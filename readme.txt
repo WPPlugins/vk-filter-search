@@ -2,9 +2,9 @@
 Contributors: vektor-inc,kurudrive,rickaddison7634,naoki0h,mimitips
 Donate link: 
 Tags: Guternberg, Search
-Requires at least: 5.5
-Tested up to: 5.5.3
-Stable tag: 0.4.18
+Requires at least: 5.6
+Tested up to: 5.6
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,46 @@ This plugin can be installed directly from your site.
 1. Editor View
 
 == Changelog ==
+
+= 1.0.0 =
+[ Specification Change ] Requires at least: 5.6
+[ Specification Change ] Use wp_dropdown_categories
+
+= 0.6.5 =
+[ Specification Change ] Change script of query.
+
+= 0.6.4 =
+[ Bugfix ] If Post type is not selected, result page is not for any post type.
+
+= 0.6.3 =
+[ Specification Change ] Change Config file
+
+= 0.6.2 =
+[ Specification Change ] Delete needless code
+
+= 0.6.1 =
+[ Specification Change ] Config file
+
+= 0.6.0 =
+[ Specification Change ] Button design
+
+= 0.5.2 =
+[ Bugfix ] If options is empty, Warning is appear
+
+= 0.5.1 =
+[ Bugfix ] If options is empty, Warning is appear
+
+= 0.5.0 =
+[ Add Function ] Display to post type archive page
+
+= 0.4.21 =
+[ Other ] Change Sentence.
+
+= 0.4.20 =
+[ Bug fix ] Fix Error.
+
+= 0.4.19 =
+[ Other ] Change File Name.
 
 = 0.4.18 =
 [ Bug fix ] Try Taxonomy Search Translate
