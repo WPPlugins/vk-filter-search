@@ -26,8 +26,6 @@ class VK_Filter_Search_Block {
 	 */
 	public static function register_block_category( $categories, $post ) {
 
-		global $vkfs_prefix;
-
 		foreach ( $categories as $key => $value ) {
 			$keys[] = $value['slug'];
 		}
@@ -38,7 +36,7 @@ class VK_Filter_Search_Block {
 				array(
 					array(
 						'slug'  => 'vk-blocks-cat',
-						'title' => $vkfs_prefix . __( 'Blocks', 'vk-filter-search' ),
+						'title' => __( 'VK Blocks', 'vk-filter-search' ),
 						'icon'  => '',
 					),
 				)
@@ -78,11 +76,6 @@ class VK_Filter_Search_Block {
 			$asset_file['version'],
 			true
 		);
-
-		/**
-		 * 検索結果の URL をブロック側に渡す
-		 */
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_url', home_url( '/' ) );
 
 		/**
 		 * 選択させる投稿タイプのリストを生成し渡す
@@ -170,13 +163,6 @@ class VK_Filter_Search_Block {
 			}
 		}
 
-		// 投稿タイプ用のブロックで使うチェックボックスリストを渡す.
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_post_type_checkbox', $post_type_checkbox );
-		// アーカイブに表示するチェックボックスリストを渡す.
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_post_type_archive_checkbox', $post_type_archive_checkbox );
-		// フォーム用のブロックで使うプルダウンリストを渡す.
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_post_type_select', $post_type_select );
-
 		/**
 		 * 選択させるタクソノミーのリストを生成し渡す
 		 */
@@ -212,14 +198,22 @@ class VK_Filter_Search_Block {
 				);
 			}
 		}
-		// タクソノミーブロックで警告を出す際に使うタクソノミーのリストを渡す.
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_taxonomy_list', $taxonomy_list );
-		// タクソノミーブロックで使うタクソノミーの選択肢を渡す.
-		wp_localize_script( 'vk-filter-search-js', 'vk_filter_search_taxonomy_option', $taxonomy_option );
 
-		if ( function_exists( 'wp_set_script_translations' ) ) {
-			wp_set_script_translations( 'vk-filter-search-js', 'vk-filter-search' );
-		}
+		// ブロックに値を渡す
+		wp_localize_script(
+			'vk-filter-search-js',
+			'vk_filter_search_params',
+			array(
+				'home_url'                   => home_url( '/' ),
+				'post_type_checkbox'         => $post_type_checkbox,
+				'post_type_select'           => $post_type_select,
+				'post_type_archive_checkbox' => $post_type_archive_checkbox,
+				'taxonomy_list'              => $taxonomy_list,
+				'taxonomy_option'            => $taxonomy_option,
+			)
+		);
+
+		vkfs_set_script_translations();
 
 		$block_array = array(
 			'filter-search',
