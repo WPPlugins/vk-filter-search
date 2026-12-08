@@ -1,7 +1,12 @@
 {
-	"apiVersion": 2,
+	"apiVersion": "3",
 	"name": "vk-filter-search/filter-search",
-	"category": "vk-blocks-cat",
+	"title": "VK Filter Search",
+	"category": "vk-filter-search",
+	"allowedBlocks": [],
+	"editorScript": "vk-filter-search-block",
+	"editorStyle": "vk-filter-search-editor",
+	"style": "vk-filter-search-style",
 	"attributes": {
 		"TargetPostType": {
 			"type": "string",
@@ -15,16 +20,64 @@
 			"type": "string",
 			"default": "[]"
 		},
+		"SearchResultPageID": {
+			"type": "string",
+			"default": ""
+		},
 		"FormID": {
 			"type": "string",
-			"default": null
+			"default": ""
 		},
 		"PostID": {
-			"type": "number",
-			"default": null
+			"type": "string",
+			"default": ""
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"margin": {
+						"bottom": "3rem"
+					}
+				}
+			}
 		}
 	},
 	"supports": {
-		"className": true
+		"contentRole": true,
+		"className": true,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
+		},
+		"color": {
+			"gradients": true,
+			"heading": false,
+			"button": false,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": false
+			}
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"style": true,
+				"width": true
+			}
+		}
 	}
 }

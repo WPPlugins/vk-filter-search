@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n';
 export default function save( props ) {
 	const { attributes } = props;
 
-	const { TargetPostType, DisplayOnResult, FormID } = attributes;
+	const { TargetPostType } = attributes;
 
 	let hiddenPostTypes;
 
@@ -18,15 +18,6 @@ export default function save( props ) {
 				value={ TargetPostType }
 			/>
 		);
-	}
-
-	let hiddenResult;
-	if ( DisplayOnResult ) {
-		hiddenResult = (
-			<input type="hidden" name="vkfs_form_id" value={ FormID } />
-		);
-	} else {
-		hiddenResult = '';
 	}
 
 	const blockProps = useBlockProps.save( {
@@ -45,13 +36,14 @@ export default function save( props ) {
 			</div>
 			[no_keyword_hidden_input]
 			{ hiddenPostTypes }
-			{ hiddenResult }
+			[filter_search_result_input]
 			<input type="hidden" name="vkfs_submitted" value="true" />
-			<input
-				className={ `btn btn-primary` }
+			<button
+				className={ `vkfs_submit btn btn-primary` }
 				type={ `submit` }
-				value={ __( 'Search', 'vk-filter-search' ) }
-			/>
+			>
+				{ __( 'Search', 'vk-filter-search' ) }
+			</button>
 		</form>
 	);
 }

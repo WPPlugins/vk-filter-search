@@ -20,13 +20,15 @@ export default function PostTypeSearchEdit( props ) {
 		);
 	} else {
 		editContent = (
-			<div className="vkfs_warning">
+			<div className="vkfs__warning">
 				<div className="vkfs__label-name">
-					{ __( 'Post Type', 'vk-filter-search' ) }
+					<div className="vkfs__label-name-inner">
+						{ __( 'Post Type', 'vk-filter-search' ) }
+					</div>
 				</div>
 				<div className="vkfs__warning-text">
 					{ __(
-						'Because no post type is selected, this block will not render.',
+						'This block will not be displayed because the post type is not selected.',
 						'vk-filter-search'
 					) }
 				</div>
@@ -58,6 +60,58 @@ export default function PostTypeSearchEdit( props ) {
 							checkedData={ JSON.parse( isCheckedPostType ) }
 							{ ...props }
 						/>
+					</BaseControl>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'VK Post Type Search', 'vk-filter-search' ) }
+					initialOpen={ true }
+					className={ 'vkfs__pro' }
+				>
+					<BaseControl id={ 'vkfs-search-form-03' }>
+						<p>
+							<strong>
+								{ __(
+									'Get more features',
+									'vk-filter-search'
+								) }
+							</strong>
+						</p>
+						<ul>
+							<li>
+								{ __(
+									'Checkbox / Radio button',
+									'vk-filter-search'
+								) }
+							</li>
+							<li>
+								{ __(
+									'Editable text for labels',
+									'vk-filter-search'
+								) }
+							</li>
+							<li>
+								{ __(
+									'Block width settings for each screen size',
+									'vk-filter-search'
+								) }
+							</li>
+						</ul>
+						<a
+							className={ 'button button-primary' }
+							target={ '_blank' }
+							href={ __(
+								'https://vk-filter-search.com/',
+								'vk-filter-search'
+							) }
+							rel="noreferrer"
+						>
+							<span>
+								{ __(
+									'Check the Pro Features',
+									'vk-filter-search'
+								) }
+							</span>
+						</a>
 					</BaseControl>
 				</PanelBody>
 			</InspectorControls>

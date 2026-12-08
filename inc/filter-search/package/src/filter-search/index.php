@@ -3,42 +3,17 @@
 /**
  * Registers the `vk-filter-search/filter-search` block.
  */
-if( function_exists('register_block_type_from_metadata')) {
+if ( function_exists( 'register_block_type' ) ) {
 
 	function register_block_vkfs_filter_search() {
-		register_block_type_from_metadata(
+		register_block_type(
 			__DIR__,
 			array(
-				'style'           => 'vk-filter-search-style',
-				'editor_style'    => 'vk-filter-search-editor',
-				'editor_script'   => 'vk-filter-search-js',
-				'attributes'      => array(
-					'TargetPostType'           => array(
-						'type'    => 'string',
-						'default' => '',
-					),
-					'DisplayOnResult'          => array(
-						'type'    => 'boolean',
-						'default' => false,
-					),
-					'DisplayOnPosttypeArchive' => array(
-						'type'    => 'string',
-						'default' => '[]',
-					),
-					'FormID'                   => array(
-						'type'    => 'string',
-						'default' => null,
-					),
-					'PostID'                   => array(
-						'type'    => 'number',
-						'default' => null,
-					),
-				),
 				'render_callback' => 'vkfs_filter_search_render_callback',
 			)
 		);
 	}
-	add_action( 'init', 'register_block_vkfs_filter_search', 99 );
+	add_action( 'init', 'register_block_vkfs_filter_search', 9999 );
 }
 
 /**
@@ -54,47 +29,34 @@ function vkfs_filter_search_render_callback( $attributes, $content ) {
 			'TargetPostType'           => '',
 			'DisplayOnResult'          => false,
 			'DisplayOnPosttypeArchive' => '[]',
+			'SearchResultPageID'       => '',
 			'FormID'                   => null,
 			'PostID'                   => null,
 		)
 	);
 
+	// 多言語プラグイン等で検索結果の基準となる URL が変わる場合があるため action の URL を変更
+	$content = str_replace( 'action="' . home_url( '/' ) . '"', 'action="' . VK_Filter_Search::get_search_root_url() . '"', $content );
+
+	// 検索としての扱いになるようにキーワードサーチが追加されるようにしている /////////////////////
+	// キーワードサーチのブロックが含まれていない場合
 	if ( false === strpos( $content, 'vkfs__keyword' ) ) {
+		// 予め用意しているショートコード風の識別文字列を置換してキーワードサーチフォームを type="hidden" で追加
 		$content = str_replace( '[no_keyword_hidden_input]', '<input type="hidden" name="s" value="" />', $content );
 	} else {
+		// キーワードブロックがある場合は別途累加は不要なため、ショートコード風の識別文字列を削除処理
 		$content = str_replace( '[no_keyword_hidden_input]', '', $content );
 	}
 
-	if ( ! empty( $attributes['DisplayOnPosttypeArchive'] ) ) {
-		$attributes['DisplayOnPosttypeArchive'] = str_replace( '[', '', $attributes['DisplayOnPosttypeArchive'] );
-		$attributes['DisplayOnPosttypeArchive'] = str_replace( ']', '', $attributes['DisplayOnPosttypeArchive'] );
-		$attributes['DisplayOnPosttypeArchive'] = str_replace( '"', '', $attributes['DisplayOnPosttypeArchive'] );
-	}
-
-	$post_types = ! empty( $attributes['DisplayOnPosttypeArchive'] ) ? explode( ',', $attributes['DisplayOnPosttypeArchive'] ) : array();
-
-	$options = VK_Filter_Search::get_options();
-
+	// 検索結果の移動先を設置
 	if ( true === $attributes['DisplayOnResult'] ) {
-		$options['display_on_result'][ $attributes['FormID'] ] = array(
-			'form_post_id' => $attributes['PostID'],
-			'form_content' => $content,
-		);
+		$content = str_replace( '[filter_search_result_input]', '<input type="hidden" name="vkfs_form_id" value="' . esc_attr( $attributes['FormID'] ) . '" />', $content );
 	} else {
-		unset( $options['display_on_result'][ $attributes['FormID'] ] );
+		$content = str_replace( '[filter_search_result_input]', '', $content );
 	}
 
-	if ( ! empty( $post_types ) ) {
-		$options['display_on_post_type_archive'][ $attributes['FormID'] ] = array(
-			'display_post_type' => $post_types,
-			'form_post_id'      => $attributes['PostID'],
-			'form_content'      => $content,
-		);
-	} else {
-		unset( $options['display_on_post_type_archive'][ $attributes['FormID'] ] );
-	}
-
-	update_option( 'vk_filter_search', $options );
+	// 検索結果ページ・アーカイブに出す設定は、投稿を保存したときに書き込む（VK_Filter_Search_Form_Display_Settings）
+	// 描画は閲覧のたびに動くため、ここでは書き込まない
 
 	return $content;
 }

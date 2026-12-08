@@ -9,16 +9,16 @@ export default function TaxonomySearchEdit( props ) {
 	const { isSelectedTaxonomy } = attributes;
 
 	let editContent;
-	const selected = ( taxonomy ) => taxonomy.value === isSelectedTaxonomy;
 	//eslint-disable-next-line camelcase,no-undef
-	const selectedTaxonomy = vk_filter_search_params.taxonomy_list.find(
-		selected
-	);
-
+	const taxonomyOption = vk_filter_search_params.taxonomy_option;
+	//eslint-disable-next-line camelcase,no-undef
+	const taxonomyList = vk_filter_search_params.taxonomy_list;
 	const condition = ( taxonomy ) => taxonomy.value === isSelectedTaxonomy;
 
+	const selectedTaxonomy = taxonomyList.find( condition );
+
 	if (
-		vk_filter_search_params.taxonomy_option.some( condition ) && //eslint-disable-line camelcase,no-undef
+		taxonomyOption.some( condition ) &&
 		isSelectedTaxonomy !== '' &&
 		isSelectedTaxonomy !== null &&
 		isSelectedTaxonomy !== undefined
@@ -38,37 +38,65 @@ export default function TaxonomySearchEdit( props ) {
 			<div>
 				<div className="vkfs__warning">
 					<div className="vkfs__label-name">
-						{ __( 'Taxonomy', 'vk-filter-search' ) }
+						<div className="vkfs__label-name-inner">
+							{ __( 'Taxonomy', 'vk-filter-search' ) }
+						</div>
 					</div>
 					<div className="vkfs__warning-text">
 						{ __(
-							'Because no taxonomy is selected, this block will not render.',
+							'This block will not be displayed because no taxonomy is selected.',
 							'vk-filter-search'
 						) }
 					</div>
 				</div>
 			</div>
 		);
-	} else {
+	} else if (
+		selectedTaxonomy !== undefined &&
+		selectedTaxonomy.label !== undefined
+	) {
 		editContent = (
-			<div>
-				<div className="vkfs__warning">
-					<div className="vkfs__label-name">
+			<div className="vkfs__warning">
+				<div className="vkfs__label-name">
+					<div className="vkfs__label-name-inner">
 						{ selectedTaxonomy.label }
 					</div>
-					<div className="vkfs__warning-text">
+				</div>
+				<div className="vkfs__warning-text">
+					{ __(
+						'This block will not be displayed because this taxonomy has no term.',
+						'vk-filter-search'
+					) }
+				</div>
+			</div>
+		);
+	} else {
+		editContent = (
+			<div className="vkfs__warning">
+				<div className="vkfs__label-name">
+					<div className="vkfs__label-name-inner">
 						{ __(
-							'Because this taxonomy has no term, this block will not render.',
+							'Specified taxonomy does not exist',
 							'vk-filter-search'
 						) }
 					</div>
+				</div>
+				<div className="vkfs__warning-text">
+					{ __(
+						'This block will not be displayed because the specified taxonomy does not exist.',
+						'vk-filter-search'
+					) }
+					{ __(
+						'Please reselect the taxonomy or remove this block.',
+						'vk-filter-search'
+					) }
 				</div>
 			</div>
 		);
 	}
 
 	const blockProps = useBlockProps( {
-		className: `vkfs-taxonomy-search`,
+		className: `vkfs__taxonomy`,
 	} );
 
 	return (
@@ -82,12 +110,72 @@ export default function TaxonomySearchEdit( props ) {
 						<SelectControl
 							label={ __( 'Taxonomy', 'vk-filter-search' ) }
 							value={ isSelectedTaxonomy }
-							//eslint-disable-next-line camelcase,no-undef
-							options={ vk_filter_search_params.taxonomy_option }
+							options={ taxonomyOption }
 							onChange={ ( value ) =>
 								setAttributes( { isSelectedTaxonomy: value } )
 							}
 						/>
+					</BaseControl>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'VK Taxonomy Search', 'vk-filter-search' ) }
+					initialOpen={ true }
+					className={ 'vkfs__pro' }
+				>
+					<BaseControl id={ 'vkfs-search-form-03' }>
+						<p>
+							<strong>
+								{ __(
+									'Get more features',
+									'vk-filter-search'
+								) }
+							</strong>
+						</p>
+						<ul>
+							<li>
+								{ __(
+									'Checkbox / Radio button',
+									'vk-filter-search'
+								) }
+							</li>
+							<li>
+								{ __(
+									'Editable text for labels',
+									'vk-filter-search'
+								) }
+							</li>
+							<li>
+								{ __(
+									'Display Post Counts',
+									'vk-filter-search'
+								) }
+							</li>
+							<li>
+								{ __( 'Hide Empty Terms', 'vk-filter-search' ) }
+							</li>
+							<li>
+								{ __(
+									'Block width settings for each screen size',
+									'vk-filter-search'
+								) }
+							</li>
+						</ul>
+						<a
+							className={ 'button button-primary' }
+							target={ '_blank' }
+							href={ __(
+								'https://vk-filter-search.com/',
+								'vk-filter-search'
+							) }
+							rel="noreferrer"
+						>
+							<span>
+								{ __(
+									'Check the Pro Features',
+									'vk-filter-search'
+								) }
+							</span>
+						</a>
 					</BaseControl>
 				</PanelBody>
 			</InspectorControls>
